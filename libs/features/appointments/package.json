@@ -1,0 +1,19 @@
+{
+  "name": "@roozban/appointments",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@roozban/browser-storage": "*",
+    "@roozban/persian-calendar": "*",
+    "@roozban/planner-ui": "*",
+    "lucide-react": "^0.468.0",
+    "react": "~19.3.0",
+    "zod": "^4.0.0",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.9",
+    "idb": "^8.0.3"
+  }
+}

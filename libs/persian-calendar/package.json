@@ -1,0 +1,9 @@
+{
+  "name": "@roozban/persian-calendar",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "jalaali-js": "^1.2.8"
+  }
+}

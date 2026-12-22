@@ -1,0 +1,6 @@
+{
+  "name": "@roozban/persian-calendar",
+  "projectType": "library",
+  "sourceRoot": "libs/persian-calendar/src",
+  "tags": ["type:shared"]
+}

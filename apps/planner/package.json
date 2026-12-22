@@ -1,1 +1,21 @@
-{"name":"@roozban/planner","private":true,"type":"module","exports":"./src/index.ts"}
+{
+  "name": "@roozban/planner",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/vazirmatn": "^5.2.8",
+    "@roozban/appointments": "*",
+    "@roozban/browser-storage": "*",
+    "@roozban/persian-calendar": "*",
+    "@roozban/tasks": "*",
+    "lucide-react": "^0.468.0",
+    "react": "~19.3.0",
+    "react-dom": "~19.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "~4.3.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "tailwindcss": "~4.3.0",
+    "vite": "^7.0.0"
+  }
+}

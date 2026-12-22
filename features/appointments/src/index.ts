@@ -1,1 +1,0 @@
-export {Appointments} from './appointments';
