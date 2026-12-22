@@ -5,14 +5,14 @@
   "type": "module",
   "workspaces": [
     "apps/*",
-    "features/*",
-    "libs/*"
+    "libs/*",
+    "libs/features/*"
   ],
   "scripts": {
     "dev": "nx dev planner",
     "build": "nx build planner",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint apps features libs",
+    "lint": "eslint apps libs",
     "test": "vitest run",
     "check": "npm run lint && npm run typecheck && npm test && npm run build"
   },

@@ -4,38 +4,49 @@
 
 ## اجرا و بررسی
 
-Node.js نسخهٔ `20.19+` از شاخهٔ `20` یا `22.12+` لازم است.
+به Node.js نسخهٔ 20.19+ در شاخهٔ 20 یا 22.12+ نیاز است.
 
 ```bash
 npm ci
-npm run dev       # پیش‌نمایش Vite تحت Nx
-npm run check     # مرزهای معماری و lint، بررسی نوع، آزمون‌ها و ساخت production
+npm run dev
+npm run check                       # lint، TypeScript، آزمون و build
+npx nx test @roozban/tasks           # آزمون یک فیچر
+npx nx lint @roozban/appointments    # lint یک فیچر
 ```
 
-خروجی `npm run build` در `apps/planner/dist` است. گردش‌کار CI همین بررسی‌ها را برای Pull Request و `main` اجرا می‌کند.
+خروجی `npm run build` در `apps/planner/dist` است. گردش‌کار CI برای Pull Request و `main` همین بررسی‌ها را اجرا می‌کند.
 
-## ساختار
+## ساختار Feature-Based
 
 ```text
-apps/planner/src/
-  app/runtime.ts        # Composition root: تزریق repository، storage و store
-  app/mini-apps.tsx      # ثبت صفحه، عنوان و مسیر مینی‌اپ‌ها
-features/
-  appointments/src/     # مدیریت قرارها و نمای تقویم
-  tasks/src/            # مدیریت تسک‌ها و فیلترها
-    domain/             # مدل و قواعد دامنه
-    application/        # Repository port و store vanilla مستقل
-    infrastructure/     # پیاده‌سازی IndexedDB
-    presentation/       # صفحه، فرم، فهرست و وضعیت رابط
-    index.ts            # API عمومی پکیج
+apps/planner/                     # پوسته و ثبت مسیرهای مینی‌اپ‌ها
 libs/
-  browser-storage/      # اتصال و تراکنش IndexedDB بدون state دامنه
-  persian-calendar/     # تاریخ جلالی و قالب‌بندی فارسی
-  planner-ui/           # اجزای مشترک رابط
+  features/
+    tasks/src/
+      api/                        # رابط محلی IndexedDB
+      stores/                     # وضعیت Zustand
+      services/                   # عملیات و قواعد فیچر
+      mappers/                    # تبدیل رکوردهای ذخیره‌شده
+      hooks/                      # اتصال React به داده و وضعیت
+      router/                     # تعریف مسیر و بارگذاری تنبل
+      guards/                     # بررسی ورودی مسیر
+      constants/
+      types/
+      schemas/                    # اعتبارسنجی فرم و داده با Zod
+      ui/
+        components/
+        containers/
+        views/
+      tests/
+      index.ts                    # API عمومی فیچر
+    appointments/src/             # همان ساختار برای قرارها
+  browser-storage/                # ارتباط و تراکنش‌های IndexedDB
+  persian-calendar/                # تاریخ جلالی و قالب‌بندی فارسی
+  planner-ui/                     # اجزای مشترک رابط
 ```
 
-هر دو فیچر همان چهار لایه را دارند. برای افزودن مینی‌اپ، یک workspace در `features/` با `type:feature` بساز، مدل و قرارداد دادهٔ آن را مستقل نگه دار و وابستگی‌هایش را در runtime اپ ببند و صفحه‌اش را در registry ثبت کن. ارتباط میان workspaceها فقط از API عمومی انجام می‌شود. دلیل تصمیم و قواعد وابستگی: [ADR 0001](docs/adr/0001-feature-boundaries.md).
+برای افزودن مینی‌اپ جدید، یک workspace با برچسب `type:feature` در `libs/features/` بساز و ثبت مسیرش را از API عمومی همان پکیج به رجیستری اپ اضافه کن. فیچرها مستقیماً به یکدیگر وابسته نیستند. مسیرهای نمونه: `#tasks?filter=done` برای تسک‌های انجام‌شده و `#appointments?date=2026-12-22` برای یک روز مشخص. تاریخ در URL به‌صورت ISO است و در رابط به شمسی نمایش داده می‌شود. [جزئیات تصمیم معماری](docs/adr/0002-frontend-feature-pattern.md).
 
 ## داده‌های محلی
 
-داده‌ها در IndexedDB همان مرورگر می‌مانند؛ این نسخه حساب کاربری، پشتیبان ابری، ارسال پیام یا همگام‌سازی ندارد. فیلد «پیام» یادداشت همراه قرار است. حذف دادهٔ سایت از مرورگر دادهٔ برنامه را هم پاک می‌کند. در اولین اجرا چند قرار نمونه ساخته می‌شود که قابل ویرایش و حذف‌اند و پس از حذف برنمی‌گردند. داده‌های ثبت‌شده در نسخهٔ قبلی همچنان خوانده می‌شوند.
+**TanStack Query و پوشهٔ `queries` در پروژه وجود ندارند.** داده‌های فعلی IndexedDB بدون مهاجرت خوانده می‌شوند. این نسخه حساب کاربری، پشتیبان ابری، ارسال پیام یا همگام‌سازی ندارد. فیلد «پیام» یادداشتِ همراه قرار است. قرارهای نمونهٔ اولین اجرا قابل حذف‌اند و پس از حذف، خودکار برنمی‌گردند.

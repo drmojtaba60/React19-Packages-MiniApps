@@ -1,0 +1,22 @@
+{
+  "name": "@roozban/appointments",
+  "projectType": "library",
+  "sourceRoot": "libs/features/appointments/src",
+  "tags": ["type:feature"],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "eslint libs/features/appointments/src"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default", "^default"],
+      "options": {
+        "command": "vitest run libs/features/appointments/src/tests"
+      }
+    }
+  }
+}

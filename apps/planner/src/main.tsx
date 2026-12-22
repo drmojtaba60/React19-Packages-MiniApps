@@ -1,4 +1,10 @@
-import { StrictMode, useEffect, useState, useSyncExternalStore } from "react";
+import {
+  StrictMode,
+  Suspense,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createRoot } from "react-dom/client";
 import {
   CalendarRange,
@@ -15,7 +21,7 @@ import "@fontsource-variable/vazirmatn";
 import "./styles.css";
 const getPage = () => findMiniApp(window.location.hash);
 function App() {
-  const [page, setPage] = useState(getPage);
+  const [{ route: page, params }, setPage] = useState(getPage);
   const [mobile, setMobile] = useState(false);
   const status = useSyncExternalStore(page.subscribe, page.getStatus);
   const Page = page.Page;
@@ -116,7 +122,15 @@ function App() {
           </div>
         </header>
         <main className="main-content">
-          <Page />
+          <Suspense
+            fallback={
+              <p className="empty-note" role="status">
+                در حال باز کردن مینی‌اپ…
+              </p>
+            }
+          >
+            <Page params={params} />
+          </Suspense>
           <footer>
             روزبان <span>·</span> برنامه‌ریزی به وقت تو
           </footer>

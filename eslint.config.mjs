@@ -2,23 +2,53 @@ import eslint from "@eslint/js";
 import nx from "@nx/eslint-plugin";
 import tseslint from "typescript-eslint";
 
-const source = [
-  "apps/*/src/**/*.{ts,tsx}",
-  "features/*/src/**/*.{ts,tsx}",
-  "libs/*/src/**/*.{ts,tsx}",
-];
-const featureLayer = (layer, restrictions) => ({
-  files: [`features/*/src/${layer}/**/*.{ts,tsx}`],
-  rules: { "no-restricted-imports": ["error", { patterns: restrictions }] },
+const source = ["apps/*/src/**/*.{ts,tsx}", "libs/**/src/**/*.{ts,tsx}"];
+const area = (scope, forbiddenAreas, forbiddenPackages = []) => ({
+  files: [`libs/features/*/src/${scope}/**/*.{ts,tsx}`],
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          ...(forbiddenAreas.length
+            ? [
+                {
+                  regex: `(^|/)(${forbiddenAreas.join("|")})(/|$)`,
+                  message: `Keep ${scope} independent of ${forbiddenAreas.join(", ")}.`,
+                },
+              ]
+            : []),
+          ...(forbiddenPackages.length
+            ? [
+                {
+                  regex: `^(${forbiddenPackages.join("|")})(/|$)`,
+                  message: `This dependency does not belong in ${scope}.`,
+                },
+              ]
+            : []),
+          {
+            regex: "^(\\.\\./)+(index(\\.[cm]?[jt]sx?)?)?$",
+            message:
+              "Import from the owning sibling module, not from this feature's public entry point.",
+          },
+        ],
+      },
+    ],
+    ...(scope !== "api"
+      ? {
+          "no-restricted-globals": [
+            "error",
+            {
+              name: "indexedDB",
+              message: "Use the feature API to access browser persistence.",
+            },
+          ],
+        }
+      : {}),
+  },
 });
-const layerRule = (layers, message) => ({
-  regex: `(^|/)(${layers.join("|")})(/|$)`,
-  message,
-});
-const packageRule = (packages, message) => ({
-  regex: `^(${packages.join("|")})(/|$)`,
-  message,
-});
+const browserDb = ["idb", "@roozban/browser-storage"];
+const react = ["react", "react-dom", "lucide-react", "@roozban/planner-ui"];
 
 export default [
   { ignores: ["**/dist/**", "**/node_modules/**", ".nx/**", "exports/**"] },
@@ -60,62 +90,85 @@ export default [
           ],
         },
       ],
-    },
-  },
-  featureLayer("domain", [
-    layerRule(
-      ["application", "infrastructure", "presentation"],
-      "Domain must not depend on outer layers.",
-    ),
-    packageRule(
-      ["react", "react-dom", "zustand", "idb", "lucide-react", "@roozban"],
-      "Domain must stay framework- and IO-independent.",
-    ),
-  ]),
-  featureLayer("application", [
-    layerRule(
-      ["infrastructure", "presentation"],
-      "Application must depend on repository ports, not adapters or UI.",
-    ),
-    packageRule(
-      ["react", "react-dom", "idb", "lucide-react", "@roozban"],
-      "Application must stay independent of React, storage and other workspace libraries.",
-    ),
-  ]),
-  featureLayer("infrastructure", [
-    layerRule(["presentation"], "Repository adapters must not depend on UI."),
-    packageRule(
-      ["react", "react-dom", "zustand", "lucide-react", "@roozban/planner-ui"],
-      "Repository adapters must remain independent of UI and stores.",
-    ),
-  ]),
-  featureLayer("presentation", [
-    layerRule(
-      ["infrastructure"],
-      "Presentation gets its store from the composition root.",
-    ),
-    packageRule(
-      ["idb", "@roozban/browser-storage"],
-      "UI must not read or write IndexedDB.",
-    ),
-  ]),
-  {
-    files: [
-      "apps/*/src/**/*.{ts,tsx}",
-      "libs/*/src/**/*.{ts,tsx}",
-      "features/*/src/**/*.{ts,tsx}",
-    ],
-    rules: {
-      // Package exports are the only supported cross-project import paths.
       "no-restricted-syntax": [
         "error",
         {
           selector:
-            "ImportDeclaration[source.value=/^@roozban\\/[^/]+\\//], ExportNamedDeclaration[source.value=/^@roozban\\/[^/]+\\//], ExportAllDeclaration[source.value=/^@roozban\\/[^/]+\\//]",
-          message:
-            "Import from the workspace package public entry point, not an internal file.",
+            "ImportDeclaration[source.value=/^@roozban\\/[^/]+\\//], ExportNamedDeclaration[source.value=/^@roozban\\/[^/]+\\//], ExportAllDeclaration[source.value=/^@roozban\\/[^/]+\\//], ImportExpression[source.value=/^@roozban\\/[^/]+\\//]",
+          message: "Use the public entry point of another workspace package.",
         },
       ],
     },
   },
+  area(
+    "api",
+    ["services", "stores", "hooks", "router", "guards", "ui"],
+    [...react, "zustand"],
+  ),
+  area(
+    "services",
+    ["stores", "hooks", "router", "guards", "ui"],
+    [...react, ...browserDb, "zustand"],
+  ),
+  area(
+    "mappers",
+    ["services", "api", "stores", "hooks", "router", "guards", "ui"],
+    [...react, ...browserDb, "zustand"],
+  ),
+  area(
+    "schemas",
+    ["mappers", "services", "api", "stores", "hooks", "router", "guards", "ui"],
+    [...react, ...browserDb, "zustand"],
+  ),
+  area(
+    "stores",
+    ["api", "mappers", "hooks", "router", "guards", "ui"],
+    [...react, ...browserDb],
+  ),
+  area("hooks", ["api", "mappers", "router", "ui"], browserDb),
+  area("router", ["api", "mappers"], browserDb),
+  area(
+    "guards",
+    ["api", "mappers", "services", "hooks", "stores", "router", "ui"],
+    [...react, ...browserDb],
+  ),
+  area("ui/containers", ["api", "mappers", "router", "guards"], browserDb),
+  area(
+    "ui/views",
+    [
+      "api",
+      "mappers",
+      "services",
+      "stores",
+      "hooks",
+      "router",
+      "guards",
+      "containers",
+    ],
+    browserDb,
+  ),
+  area(
+    "ui/components",
+    [
+      "api",
+      "mappers",
+      "services",
+      "stores",
+      "router",
+      "guards",
+      "containers",
+      "views",
+    ],
+    browserDb,
+  ),
+  area(
+    "types",
+    ["api", "mappers", "services", "stores", "hooks", "router", "guards", "ui"],
+    [...react, ...browserDb],
+  ),
+  area(
+    "constants",
+    ["api", "mappers", "services", "stores", "hooks", "router", "guards", "ui"],
+    [...react, ...browserDb],
+  ),
 ];
