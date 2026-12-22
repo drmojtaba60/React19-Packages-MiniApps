@@ -1,0 +1,6 @@
+{
+  "name": "@roozban/appointments",
+  "projectType": "library",
+  "sourceRoot": "features/appointments/src",
+  "tags": ["type:feature"]
+}

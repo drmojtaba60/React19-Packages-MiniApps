@@ -1,0 +1,6 @@
+{
+  "name": "@roozban/browser-storage",
+  "projectType": "library",
+  "sourceRoot": "libs/browser-storage/src",
+  "tags": ["type:shared"]
+}

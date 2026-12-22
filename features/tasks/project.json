@@ -1,0 +1,6 @@
+{
+  "name": "@roozban/tasks",
+  "projectType": "library",
+  "sourceRoot": "features/tasks/src",
+  "tags": ["type:feature"]
+}

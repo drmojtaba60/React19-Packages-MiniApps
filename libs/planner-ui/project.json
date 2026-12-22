@@ -1,0 +1,6 @@
+{
+  "name": "@roozban/planner-ui",
+  "projectType": "library",
+  "sourceRoot": "libs/planner-ui/src",
+  "tags": ["type:shared"]
+}
